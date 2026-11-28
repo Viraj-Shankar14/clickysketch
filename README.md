@@ -2,7 +2,7 @@
 
 ClickySketch is a clean-room, HeyClicky-inspired screen-aware AI tutor with ClickySketch branding. Hold a global hotkey, ask about what is on screen, and receive a streamed answer with optional speech, captions, screen annotations, and interactive visual lessons. It is built with Tauri v2, React 18, strict TypeScript, and a Rust native core.
 
-**Current status:** the voice/text pipeline, opt-in screen capture, multi-monitor overlay, visual-directive parser, pointer/circle/arrow/label guidance, synchronized captions, and interactive projected 3D lesson stage are implemented. Native Cargo validation still needs to run on Windows or macOS because this sandbox does not include Rust.
+**Current status:** the voice/text pipeline, opt-in screen capture, multi-monitor overlay, visual-directive parser, pointer/circle/arrow/label guidance, synchronized captions, and interactive projected 3D lesson stage are implemented. Model directives can mount the interactive 3D lesson directly inside the transparent screen overlay above the app being explained. Native Cargo validation still needs to run on Windows or macOS because this sandbox does not include Rust.
 
 ## Screenshots
 
@@ -11,6 +11,8 @@ ClickySketch is a clean-room, HeyClicky-inspired screen-aware AI tutor with Clic
 ![Interactive jet-engine lesson](docs/screenshots/jet-engine-lesson.webp)
 
 ![Screen-guide status card](docs/screenshots/screen-guide-status.webp)
+
+![Interactive atom model floating over a Windows-style YouTube screen](docs/screenshots/atom-overlay-desktop.webp)
 
 ## Run it
 

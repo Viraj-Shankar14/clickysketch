@@ -17,9 +17,11 @@ The tutor may emit the constrained directives below when a screenshot-based expl
 [[CLICKY_MODEL kind=atom|solar-system|jet-engine|circuit]]
 ```
 
-`pipeline.ts` keeps the raw streamed response, parses the safe subset, strips directives from chat and speech, and broadcasts the validated plan to `OverlayApp`. Coordinates are normalized from 0 to 1 against the captured display. Plans are capped at eight steps, malformed attributes are ignored, and only known lesson kinds can open a model. The native overlay remains click-through except for caption controls. The current step is captioned while speaking, advances automatically, and can be advanced or dismissed manually.
+`pipeline.ts` keeps the raw streamed response, parses the safe subset, strips directives from chat and speech, and broadcasts the validated plan to `OverlayApp`. Coordinates are normalized from 0 to 1 against the captured display. Plans are capped at eight steps, malformed attributes are ignored, and only known lesson kinds can open a model. A model directive now mounts the interactive SVG 3D stage inside the transparent native overlay, so the atom, jet, circuit, or orbital model can float above the application being explained. The native overlay remains click-through except for the model card and caption controls. The current step is captioned while speaking, advances automatically, and can be advanced or dismissed manually.
 
-For screenshot-ready UI checks, run `npm run dev -- --host 127.0.0.1` and open `/?demo=jet` or `/?demo=guide`. The repository includes captured examples in `docs/screenshots/`.
+The assistant pointer is a distinct rendered cursor/annotation at the screen coordinate. It is not yet an OS-level mouse driver and does not move or click the real Windows pointer. Any future computer-control mode must remain separate and require explicit confirmation before typing, clicking, or moving the user’s cursor.
+
+For screenshot-ready UI checks, run `npm run dev -- --host 127.0.0.1` and open `/?demo=jet`, `/?demo=guide`, or `/?view=overlay&demo=atom-overlay`. The last route renders a Windows/YouTube-style desktop demonstration with an atom model floating above it. The repository includes captured examples in `docs/screenshots/`.
 
 The existing screen checkbox remains authoritative: when **Look at my screen** is off, `pipeline.ts` never calls native capture and the model request contains no image. The spoken-answer checkbox only gates `Speaker.speak`; text streaming and chat history continue when speech is off. API keys stay in webview local storage and are sent only to the configured API endpoint.
 

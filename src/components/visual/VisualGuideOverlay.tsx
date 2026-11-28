@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
+import { VisualStage } from "./VisualStage";
 import type { VisualPlan, VisualStep } from "../../visual/plan";
+import { lessonByKind } from "../../visual/lesson";
 import "./visual-guide.css";
 
 function styleFor(step: VisualStep): CSSProperties {
@@ -21,20 +23,25 @@ export function VisualGuideOverlay({ plan, onClose }: { plan: VisualPlan; onClos
     if (!current || current.kind !== "arrow" || current.x2 === undefined || current.y2 === undefined) return null;
     return { left: `${Math.min(current.x, current.x2) * 100}%`, top: `${Math.min(current.y, current.y2) * 100}%`, width: `${Math.abs(current.x2 - current.x) * 100}%`, transform: `rotate(${Math.atan2(current.y2 - current.y, current.x2 - current.x) * 180 / Math.PI}deg)`, borderColor: current.color };
   }, [current]);
-  if (!current) return null;
+  if (!current && plan.mode !== "model") return null;
   return (
     <div className="visual-guide" aria-label="ClickySketch screen guidance">
-      <div className={`visual-guide__step visual-guide__step--${current.kind}`} style={styleFor(current)}>
+      {plan.mode === "model" && plan.modelKind ? (
+        <div className="visual-guide__model" data-hit data-hit-pad="6">
+          <VisualStage lesson={lessonByKind(plan.modelKind)} onClose={onClose} />
+        </div>
+      ) : null}
+      {current ? <div className={`visual-guide__step visual-guide__step--${current.kind}`} style={styleFor(current)}>
         <span className="visual-guide__dot" />
         <span className="visual-guide__label">{current.label}</span>
-      </div>
+      </div> : null}
       {arrow ? <div className="visual-guide__arrow" style={arrow}><i /></div> : null}
-      <div className="visual-guide__caption">
+      {current ? <div className="visual-guide__caption">
         <span className="visual-guide__caption-mark">CLICKY</span>
         <span>{current.say}</span>
         <button type="button" data-hit data-hit-pad="8" onClick={onClose} aria-label="Close guidance">×</button>
         {plan.steps.length > 1 ? <button type="button" data-hit data-hit-pad="8" onClick={() => setStep((value) => (value + 1) % plan.steps.length)} aria-label="Next guidance step">→</button> : null}
-      </div>
+      </div> : null}
     </div>
   );
 }

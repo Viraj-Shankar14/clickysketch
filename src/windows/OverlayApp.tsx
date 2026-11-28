@@ -66,6 +66,17 @@ export function OverlayApp() {
   const hudMonitor = useVoiceStore((state) => state.hudMonitor);
   const phase = useVoiceStore((state) => state.phase);
   const optimistic = useVoiceStore((state) => state.optimistic);
+  const browserAtomDemo = !isTauri() && new URLSearchParams(window.location.search).get("demo") === "atom-overlay";
+
+  useEffect(() => {
+    if (!browserAtomDemo) return;
+    setVisualPlan({
+      mode: "model",
+      title: "Atom explorer",
+      modelKind: "atom",
+      steps: [{ id: "atom-demo", kind: "pointer", x: 0.24, y: 0.34, label: "Screen context", say: "I can explain what is visible here while the model stays over your app.", color: "#65d6ff" }],
+    });
+  }, [browserAtomDemo]);
 
   const refresh = useCallback(async (): Promise<void> => {
     try {
@@ -125,6 +136,15 @@ export function OverlayApp() {
 
   return (
     <div className="overlay-root">
+      {browserAtomDemo ? <div className="desktop-demo-surface" aria-label="Browser demo desktop surface">
+        <div className="desktop-demo__wallpaper" />
+        <div className="desktop-demo__window">
+          <div className="desktop-demo__chrome"><span>●</span><span>●</span><span>●</span><strong>YouTube · How atoms work</strong></div>
+          <div className="desktop-demo__video"><div className="desktop-demo__play">▶</div><div className="desktop-demo__timeline" /></div>
+          <h2>How electrons occupy an atom</h2>
+          <p>Ask ClickySketch to explain a part of this video and it can point, caption, and open an interactive model over the screen.</p>
+        </div>
+      </div> : null}
       {outlines ? <OverlayOutline info={info} /> : null}
       {hudMonitor === info.index && visualPlan ? <VisualGuideOverlay plan={visualPlan} onClose={() => { setVisualPlan(null); void emitEvent("visual-plan", null); }} /> : null}
       {hudMonitor === info.index ? <DynamicIsland /> : null}

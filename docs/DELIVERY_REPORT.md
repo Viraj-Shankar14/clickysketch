@@ -18,6 +18,7 @@ The reference `clicky-windows` repository was inspected for screen capture coord
 - Updated the streaming pipeline to parse plans incrementally, remove directives from transcript and speech, broadcast plans to the selected monitor, and fall back to the deterministic lesson registry for supported spatial questions.
 - Added an in-chat guide status card and polished translucent motion styling without removing the pixel sky-and-hills identity.
 - Added deterministic `?demo=jet` and `?demo=guide` preview states and captured screenshots in `docs/screenshots/`.
+- Mounted known interactive 3D lessons inside the transparent overlay itself and added a `?view=overlay&demo=atom-overlay` Windows/YouTube-style demonstration screenshot. The rendered assistant pointer guides visually but does not move the OS cursor or click applications.
 - Added clean-room HeyClicky behavior research with public source links in `docs/HEYCLICKY_BEHAVIOR_RESEARCH.md`.
 - Updated README and added `CLICKYSKETCH_SETUP.md` with exact install/run steps, API-key setup, privacy behavior, provider research, and platform caveats.
 - Removed stale hard-coded free-tier claims from the root README.
