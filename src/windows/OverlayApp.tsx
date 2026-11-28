@@ -16,6 +16,7 @@ import type {
   PttEvent,
 } from "../types/ipc";
 import type { VisualPlan } from "../visual/plan";
+import type { LessonKind } from "../visual/lesson";
 
 /** A hotkey press the main window never confirms (it is closed or still starting) must not leave the HUD stuck. */
 const UNCONFIRMED_TIMEOUT_MS = 6000;
@@ -66,17 +67,19 @@ export function OverlayApp() {
   const hudMonitor = useVoiceStore((state) => state.hudMonitor);
   const phase = useVoiceStore((state) => state.phase);
   const optimistic = useVoiceStore((state) => state.optimistic);
-  const browserAtomDemo = !isTauri() && new URLSearchParams(window.location.search).get("demo") === "atom-overlay";
+  const demo = new URLSearchParams(window.location.search).get("demo");
+  const demoKind: LessonKind | null = demo === "atom-overlay" ? "atom" : demo === "jet-overlay" ? "jet-engine" : demo === "circuit-overlay" ? "circuit" : null;
+  const browserModelDemo = !isTauri() && demoKind !== null;
 
   useEffect(() => {
-    if (!browserAtomDemo) return;
+    if (!browserModelDemo || !demoKind) return;
     setVisualPlan({
       mode: "model",
-      title: "Atom explorer",
-      modelKind: "atom",
-      steps: [{ id: "atom-demo", kind: "pointer", x: 0.24, y: 0.34, label: "Screen context", say: "I can explain what is visible here while the model stays over your app.", color: "#65d6ff" }],
+      title: `${demoKind} explorer`,
+      modelKind: demoKind,
+      steps: [{ id: "model-demo", kind: "pointer", x: 0.24, y: 0.34, label: "Screen context", say: "I can explain what is visible here while the model stays over your app.", color: "#65d6ff" }],
     });
-  }, [browserAtomDemo]);
+  }, [browserModelDemo, demoKind]);
 
   const refresh = useCallback(async (): Promise<void> => {
     try {
@@ -136,12 +139,12 @@ export function OverlayApp() {
 
   return (
     <div className="overlay-root">
-      {browserAtomDemo ? <div className="desktop-demo-surface" aria-label="Browser demo desktop surface">
+      {browserModelDemo ? <div className="desktop-demo-surface" aria-label="Browser demo desktop surface">
         <div className="desktop-demo__wallpaper" />
         <div className="desktop-demo__window">
-          <div className="desktop-demo__chrome"><span>●</span><span>●</span><span>●</span><strong>YouTube · How atoms work</strong></div>
+          <div className="desktop-demo__chrome"><span>●</span><span>●</span><span>●</span><strong>YouTube · How {demoKind === "jet-engine" ? "jet engines work" : demoKind === "circuit" ? "circuits work" : "atoms work"}</strong></div>
           <div className="desktop-demo__video"><div className="desktop-demo__play">▶</div><div className="desktop-demo__timeline" /></div>
-          <h2>How electrons occupy an atom</h2>
+          <h2>{demoKind === "jet-engine" ? "How a jet engine makes thrust" : demoKind === "circuit" ? "How current flows through a circuit" : "How electrons occupy an atom"}</h2>
           <p>Ask ClickySketch to explain a part of this video and it can point, caption, and open an interactive model over the screen.</p>
         </div>
       </div> : null}
