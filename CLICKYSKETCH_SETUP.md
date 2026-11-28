@@ -1,12 +1,25 @@
 # ClickySketch delivery and setup guide
 
-This checkout contains the ClickySketch Tauri v2 desktop application plus the new interactive visual lesson stage. The existing application remains the source of truth for screen-aware answers, microphone push-to-talk, streaming responses, system speech, the Dynamic Island overlay, and privacy controls.
+This checkout contains the ClickySketch Tauri v2 desktop application plus an interactive visual lesson stage and a screen-space guidance overlay. The existing application remains the source of truth for screen-aware answers, microphone push-to-talk, streaming responses, system speech, the Dynamic Island overlay, and privacy controls.
 
 ## What was completed
 
 The 3D milestone is now functional without a separate 3D service or paid asset API. When a question clearly benefits from a spatial model, ClickySketch opens a visual lesson for atoms, orbital mechanics, jet engines, or simple circuits. The stage supports drag-to-rotate, scroll or +/- zoom, selectable labeled components, and a short key-idea explanation. Ordinary questions do not open a visual automatically.
 
 The visual stage uses deterministic SVG projection rather than a large rendering dependency. That keeps the preview and Tauri builds small, avoids a WebGL compatibility requirement, and still gives the user a real rotatable 3D teaching view. It is intentionally a teaching model, not an engineering-accurate CAD simulation.
+
+### Screen guidance and synchronized teaching
+
+The tutor may emit the constrained directives below when a screenshot-based explanation genuinely benefits from a visual cue:
+
+```text
+[[CLICKY_STEP kind=pointer|circle|arrow|label x=0.52 y=0.38 label="..." say="..." color=#65d6ff]]
+[[CLICKY_MODEL kind=atom|solar-system|jet-engine|circuit]]
+```
+
+`pipeline.ts` keeps the raw streamed response, parses the safe subset, strips directives from chat and speech, and broadcasts the validated plan to `OverlayApp`. Coordinates are normalized from 0 to 1 against the captured display. Plans are capped at eight steps, malformed attributes are ignored, and only known lesson kinds can open a model. The native overlay remains click-through except for caption controls. The current step is captioned while speaking, advances automatically, and can be advanced or dismissed manually.
+
+For screenshot-ready UI checks, run `npm run dev -- --host 127.0.0.1` and open `/?demo=jet` or `/?demo=guide`. The repository includes captured examples in `docs/screenshots/`.
 
 The existing screen checkbox remains authoritative: when **Look at my screen** is off, `pipeline.ts` never calls native capture and the model request contains no image. The spoken-answer checkbox only gates `Speaker.speak`; text streaming and chat history continue when speech is off. API keys stay in webview local storage and are sent only to the configured API endpoint.
 
@@ -88,12 +101,13 @@ The current code is deliberately wired to OpenRouter so it can be tested immedia
 - **Local Ollama:** the official API exposes a local server at `http://localhost:11434/api`; local requests do not need an API key. Its vision API accepts base64 images in an `images` array. This is the strongest privacy-first development option, but the current ClickySketch Tauri frontend does not yet include an Ollama provider selector, model discovery, or local-model download flow. See [Ollama API introduction](https://docs.ollama.com/api/introduction) and [Ollama vision](https://docs.ollama.com/capabilities/vision).
 - **Google Gemini Developer API:** official limits are project-level and expressed as RPM, TPM, and RPD. They vary by model and project tier, and active limits should be read in AI Studio rather than copied into app code. It is a reasonable future hosted multimodal adapter, but adding it safely needs a provider abstraction and an API-key storage decision first. See [Gemini API rate limits](https://ai.google.dev/gemini-api/docs/rate-limits).
 
-For natural voice, the shipped path intentionally uses the operating system's speech synthesis so it does not require another secret or a recurring voice bill. A hosted neural voice provider can be added later behind the `Speaker` class; it should not be called directly from the frontend without a backend or short-lived token exchange.
+For natural voice, the shipped path intentionally uses the operating system's speech synthesis so it does not require another secret or a recurring voice bill. For fully local neural voice, Kokoro or Piper are practical future adapters, but they add model downloads, runtime packaging, and platform-specific testing; keep them behind the `Speaker` class. A hosted neural voice provider can be added later behind a backend or short-lived token exchange and should not be called directly from the frontend with a permanent secret.
 
 ## Verification performed
 
 - `npm ci --no-audit --no-fund` completed successfully.
-- `npm run build` completed successfully after the visual lesson changes, including TypeScript checking and Vite production bundling.
+- `npm run typecheck` and `npm run build` completed successfully after the visual-plan, overlay, guide-card, and demo changes, including TypeScript checking and Vite production bundling.
+- Browser preview screenshots were captured for the main ClickySketch UI, the interactive jet-engine lesson, and the guide status card; they are stored under `docs/screenshots/` and linked from the root README.
 - The repository was inspected together with the reference `clicky-windows` project. Useful patterns confirmed there include low-level hotkey state reconciliation, privacy-aware screen capture, noise-gated audio, and a distinct assistant pointer.
 - `cargo fmt` and `cargo test` were not runnable in this Linux sandbox because `cargo` is not installed. Run them on Windows or macOS before distributing a native build:
 

@@ -13,6 +13,12 @@ The reference `clicky-windows` repository was inspected for screen capture coord
 - Added matching pixel-style visual-stage CSS without introducing a large rendering dependency.
 - Added intentional question routing in `src/assistant/pipeline.ts`; visual lessons appear only for spatial concepts with a known model, while all questions continue through the normal AI response flow.
 - Added assistant-store state to open and dismiss a visual lesson from the chat page.
+- Added `src/visual/plan.ts`, a bounded clean-room visual-directive protocol for pointer, circle, arrow, label, and known 3D-model requests.
+- Added `VisualGuideOverlay` and native event wiring for click-through screen guidance, synchronized captions, automatic step progression, next-step control, and shared close behavior.
+- Updated the streaming pipeline to parse plans incrementally, remove directives from transcript and speech, broadcast plans to the selected monitor, and fall back to the deterministic lesson registry for supported spatial questions.
+- Added an in-chat guide status card and polished translucent motion styling without removing the pixel sky-and-hills identity.
+- Added deterministic `?demo=jet` and `?demo=guide` preview states and captured screenshots in `docs/screenshots/`.
+- Added clean-room HeyClicky behavior research with public source links in `docs/HEYCLICKY_BEHAVIOR_RESEARCH.md`.
 - Updated README and added `CLICKYSKETCH_SETUP.md` with exact install/run steps, API-key setup, privacy behavior, provider research, and platform caveats.
 - Removed stale hard-coded free-tier claims from the root README.
 
@@ -22,7 +28,7 @@ The existing screen toggle is respected before capture: both typed and voice flo
 
 ## Verification
 
-`npm ci --no-audit --no-fund` and `npm run build` passed after the changes. The build ran TypeScript checking and Vite production bundling. Native Cargo formatting and tests were not runnable in the delivery sandbox because Cargo is not installed; they are explicitly documented for Windows/macOS verification.
+`npm ci --no-audit --no-fund`, `npm run typecheck`, `npm run build`, and `git diff --check` passed after the changes. The build ran TypeScript checking and Vite production bundling. Browser preview screenshots were captured for the main UI, jet-engine lesson, and guide status state. Native Cargo formatting and tests were not runnable in the delivery sandbox because Cargo is not installed; they are explicitly documented for Windows/macOS verification.
 
 ## Remaining product work
 

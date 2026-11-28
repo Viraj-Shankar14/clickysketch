@@ -11,6 +11,7 @@ import { getHotkeyStatus, subscribe } from "../services/desktopBridge";
 import { useAssistantStore, type MicState } from "../stores/assistantStore";
 import { useSettingsStore } from "../stores/settingsStore";
 import type { PttEvent } from "../types/ipc";
+import { lessonByKind } from "../visual/lesson";
 import "./main-window.css";
 
 type PageId = "chat" | "settings" | "about";
@@ -58,6 +59,24 @@ export function MainApp() {
   const status = useAssistantStore((state) => state.status);
   const mic = useAssistantStore((state) => state.mic);
   const hotkey = useAssistantStore((state) => state.hotkey);
+  const setVisualLesson = useAssistantStore((state) => state.setVisualLesson);
+  const setVisualPlan = useAssistantStore((state) => state.setVisualPlan);
+
+  useEffect(() => {
+    const demo = new URLSearchParams(window.location.search).get("demo");
+    if (demo === "jet") setVisualLesson(lessonByKind("jet-engine"));
+    if (demo === "guide") {
+      setVisualPlan({
+        mode: "guide",
+        title: "Screen guide demo",
+        steps: [
+          { id: "demo-1", kind: "pointer", x: 0.28, y: 0.36, label: "Start here", say: "This is the first control to use.", color: "#65d6ff" },
+          { id: "demo-2", kind: "circle", x: 0.62, y: 0.52, label: "Next step", say: "Now follow the highlighted control.", color: "#ffd166" },
+          { id: "demo-3", kind: "arrow", x: 0.62, y: 0.52, x2: 0.78, y2: 0.7, label: "Continue", say: "The arrow shows where the workflow continues.", color: "#8de38f" },
+        ],
+      });
+    }
+  }, [setVisualLesson, setVisualPlan]);
 
   // The global hotkey is detected in Rust; this window owns the microphone and the AI pipeline.
   useEffect(

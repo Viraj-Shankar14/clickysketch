@@ -21,7 +21,8 @@ import { useAssistantStore, type ChatItem } from "../stores/assistantStore";
 import { DEFAULT_SETTINGS, useSettingsStore } from "../stores/settingsStore";
 import type { AssistantStateEvent } from "../types/ipc";
 import { SYSTEM_PROMPT } from "./prompts";
-import { inferVisualLesson } from "../visual/lesson";
+import { inferVisualLesson, lessonByKind } from "../visual/lesson";
+import { parseVisualResponse } from "../visual/plan";
 
 const MIN_RECORDING_MS = 350;
 const MIN_PEAK = 0.015;
@@ -174,9 +175,9 @@ class Pipeline {
     const store = useAssistantStore.getState();
     const history = buildHistory(store.items, settings.historyTurns);
     const hasScreen = shot !== null;
-    // Visuals are intentional, not automatic: only spatial concepts with a known teaching model
-    // open the stage. The normal answer is still generated for every question.
-    store.setVisualLesson(inferVisualLesson(userText));
+    store.setVisualLesson(null);
+    store.setVisualPlan(null);
+    void emitEvent("visual-plan", null);
     store.addItem({ role: "user", text: userText, via, ...(shot ? { screenshot: shot.dataUrl } : {}) });
     const replyId = store.addItem({ role: "assistant", text: "", pending: true });
     this.publish({ phase: "thinking", text: "Thinking...", screen: hasScreen });
@@ -197,6 +198,7 @@ class Pipeline {
     ];
 
     const speakAloud = settings.speakReplies && this.speaker.supported;
+    let rawReply = "";
     let reply = "";
     let spokenUpTo = 0;
     const speakNew = (final: boolean): void => {
@@ -208,8 +210,14 @@ class Pipeline {
     };
     const onDelta = (delta: string): void => {
       if (generation !== this.generation) return;
-      reply += delta;
+      rawReply += delta;
+      const parsed = parseVisualResponse(rawReply);
+      reply = parsed.text;
       useAssistantStore.getState().patchItem(replyId, { text: reply });
+      if (parsed.plan) {
+        useAssistantStore.getState().setVisualPlan(parsed.plan);
+        void emitEvent("visual-plan", parsed.plan);
+      }
       this.queueSubtitle(reply.slice(-220), hasScreen);
       if (speakAloud) speakNew(false);
     };
@@ -241,7 +249,13 @@ class Pipeline {
     }
     if (generation !== this.generation) return;
 
-    const finalText = reply.trim();
+    const finalParsed = parseVisualResponse(rawReply);
+    const finalText = finalParsed.text.trim();
+    const finalPlan = finalParsed.plan;
+    const lesson = finalPlan?.modelKind ? lessonByKind(finalPlan.modelKind) : inferVisualLesson(userText);
+    useAssistantStore.getState().setVisualPlan(finalPlan);
+    useAssistantStore.getState().setVisualLesson(lesson);
+    void emitEvent("visual-plan", finalPlan);
     if (finalText === "") {
       useAssistantStore.getState().removeItem(replyId);
       this.publish({ phase: "idle" });

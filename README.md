@@ -1,79 +1,87 @@
 # ClickySketch
 
-A screen-aware AI tutor you talk to. Hold a key anywhere, ask a question out loud, and it looks at
-your screen, answers, and speaks the answer back. Windows and macOS, built with Tauri v2, React 18
-and strict TypeScript. The look is "Pixel Windows": Windows 95 structure, a pixel-art skin and glass
-buttons (see `docs/DESIGN_ANALYSIS.md`).
+ClickySketch is a clean-room, HeyClicky-inspired screen-aware AI tutor with ClickySketch branding. Hold a global hotkey, ask about what is on screen, and receive a streamed answer with optional speech, captions, screen annotations, and interactive visual lessons. It is built with Tauri v2, React 18, strict TypeScript, and a Rust native core.
 
-**Status: Milestone 3 in progress.** Voice, AI, the native overlay, and the interactive visual lesson stage are implemented. See [`CLICKYSKETCH_SETUP.md`](CLICKYSKETCH_SETUP.md) for the delivery guide, provider notes, and verification status.
+**Current status:** the voice/text pipeline, opt-in screen capture, multi-monitor overlay, visual-directive parser, pointer/circle/arrow/label guidance, synchronized captions, and interactive projected 3D lesson stage are implemented. Native Cargo validation still needs to run on Windows or macOS because this sandbox does not include Rust.
+
+## Screenshots
+
+![ClickySketch main UI](docs/screenshots/main-ui.webp)
+
+![Interactive jet-engine lesson](docs/screenshots/jet-engine-lesson.webp)
+
+![Screen-guide status card](docs/screenshots/screen-guide-status.webp)
 
 ## Run it
 
-Prerequisites (once): Node.js 20+, Rust (stable), and the C++ build tools (Windows: Visual Studio
-2022 Build Tools with "Desktop development with C++"; macOS: `xcode-select --install`).
+Prerequisites: Node.js 20+, Rust stable, and native build tools. On Windows install Visual Studio 2022 Build Tools with **Desktop development with C++**. On macOS run `xcode-select --install`.
 
 ```bash
-npm install                      # downloads the Pixelify Sans font through npm, nothing else
-cd src-tauri && cargo check      # optional: compile the Rust side on its own first
-cd .. && npm run tauri dev
+npm ci
+npm run typecheck
+npm run build
+npm run tauri dev
 ```
 
-Quit from the tray icon. Closing the main window only hides it; the hotkey keeps working.
+The browser preview is useful for UI work:
 
-## First use (about two minutes)
-
-1. **Get an OpenRouter key** at https://openrouter.ai/keys and paste it in Settings, AI.
-2. Choose a model available to your account. Free-model quotas and provider availability change, so use the current OpenRouter limits page rather than assuming a fixed daily allowance.
-3. Click **Test connection**, then **Allow microphone** on the Chat page.
-4. Hold **Ctrl + Alt** (Ctrl + Option on macOS), ask, and let go.
-
-Typing works without any credit: type a question in the chat box.
-
-## What happens when you let go of the keys
-
-```
-hold keys -> microphone opens, HUD shows a live waveform
-let go    -> [ upload audio for transcription | grab a screenshot ]   (in parallel)
-          -> the question and screenshot go to the model, the answer streams back
-          -> the HUD shows subtitles and the answer is read aloud sentence by sentence
+```bash
+npm run dev -- --host 127.0.0.1
 ```
 
-Pressing the keys again at any point interrupts whatever is still going on.
+For deterministic visual QA, use `/?demo=jet` for the interactive lesson or `/?demo=guide` for the visual-guide status card. These demo flags do not call an AI provider.
 
-## Where things are
+## First use
 
+1. Create an OpenRouter key at [OpenRouter Keys](https://openrouter.ai/keys).
+2. Open **Settings → AI**, paste the key, select a model available to your account, and run **Test connection**.
+3. Allow microphone access if you want voice questions. Typing works without microphone access.
+4. Enable **Look at my screen** only when you want one screenshot of the display under the pointer attached to that request.
+5. Hold **Ctrl + Alt** on Windows, or **Ctrl + Option** on macOS, ask, and release.
+
+Free-model quotas and provider availability change. Check OpenRouter’s current limits instead of hard-coding a quota into a UI. For a no-key privacy-first development setup, Ollama is documented in [`CLICKYSKETCH_SETUP.md`](CLICKYSKETCH_SETUP.md), but a provider selector and local model discovery are not yet wired into the product.
+
+## Spatial-context behavior
+
+The tutor prompt allows a deliberately small directive language:
+
+```text
+[[CLICKY_STEP kind=pointer|circle|arrow|label x=0.52 y=0.38 label="..." say="..." color=#65d6ff]]
+[[CLICKY_MODEL kind=atom|solar-system|jet-engine|circuit]]
 ```
-src/windows/          MainApp (the window you read) and OverlayApp (the HUD, one per display)
-src/assistant/        pipeline.ts: the whole hold-ask-answer flow, prompts.ts: the tutor's personality
-src/audio/            recorder (16 kHz mono + level meter), wav, speech (spoken replies)
-src/ai/               OpenRouter streaming chat, Whisper transcription, friendly error messages
-src/components/retro/ pixel UI kit: buttons, fields, tabs, panels, title bar, 19 original pixel icons
-src-tauri/src/        overlay/ (click-through windows), hotkey/ (push-to-talk), capture/ (screenshots)
+
+The pipeline parses directives while the response streams, strips them from visible and spoken text, validates coordinates and colors, limits plans to eight steps, and broadcasts the plan to the selected overlay. The overlay is click-through except for its caption controls. It advances automatically, supports next-step and close actions, and shows the same short narration as captions. A model directive opens a rotatable, zoomable, clickable teaching model below the transcript.
+
+Supported deterministic lessons currently include atoms, orbital mechanics, jet engines, and simple circuits. The AI still answers ordinary questions normally. Add new spatial lessons in `src/visual/lesson.ts`; do not execute arbitrary model-generated code.
+
+## Privacy and permissions
+
+The API key is stored in webview local storage and sent only to the configured API endpoint. Screen capture is opt-in and occurs only when a question is submitted with the screen toggle enabled. The screenshot is sent to the model request and is not stored by ClickySketch. Hosted providers may retain what they receive under their own policies, so disable screen context for private work. Speech synthesis is opt-in and uses the operating system voice by default, so no TTS secret is shipped in the frontend.
+
+Windows may require microphone permission and elevated ClickySketch when explaining an elevated application. macOS may require Microphone, Screen Recording, and Input Monitoring permissions.
+
+## Useful locations
+
+```text
+src/assistant/pipeline.ts             capture -> prompt -> stream -> speech/visual plan
+src/assistant/prompts.ts              tutor behavior and directive contract
+src/visual/plan.ts                    safe visual-directive parser
+src/visual/lesson.ts                  deterministic interactive lessons
+src/components/visual/VisualStage.tsx projected 3D teaching stage
+src/components/visual/VisualGuideOverlay.tsx screen-space guidance
+src/windows/OverlayApp.tsx            native multi-monitor HUD and overlay events
+src-tauri/src/                         hotkey, capture, overlay, and window integration
+docs/HEYCLICKY_BEHAVIOR_RESEARCH.md   clean-room behavior research and sources
+CLICKYSKETCH_SETUP.md                  full setup, provider, privacy, and testing guide
 ```
 
-## Privacy
+## Verification
 
-- The API key is stored on this computer (webview local storage) and only ever sent to OpenRouter.
-- With "Look at my screen" on, one screenshot of the display under your mouse is sent with each
-  question; ClickySketch's own windows are hidden from it. **Free models may log what they receive**, so
-  switch it off (Chat page checkbox) when something private is on screen.
-- Nothing is sent while you are not holding the hotkey or sending a typed question.
+```bash
+npm run typecheck
+npm run build
+git diff --check
+cd src-tauri && cargo fmt --all -- --check && cargo test
+```
 
-## Troubleshooting
-
-- **"The free model is rate limited"**: wait and retry, check `GET https://openrouter.ai/api/v1/key`, or choose another model/provider. Current limits are account- and model-dependent.
-- **"No credits" / voice fails but typing works**: transcription needs a small balance.
-- **Microphone blocked**: Windows Settings, Privacy & security, Microphone, allow desktop apps.
-- **The answer is not spoken**: Settings, Voice, pick a voice (it needs a system speech voice).
-- **macOS**: allow Screen Recording and Microphone when asked; for the lowest-latency hotkey enable
-  Input Monitoring from the tray menu.
-- **Windows: the hotkey ignores elevated ("Administrator") windows** unless ClickySketch is elevated too.
-- If `cargo check` fails, send the first `error[...]` block with its file and line.
-
-## Roadmap
-
-1. Foundation, overlay, push-to-talk, HUD
-2. **Voice, AI, main window, pixel UI** *(this milestone)*
-3. Screen annotation canvas (Rough.js), pointing at things, onboarding tour
-4. Three.js 3D stage with dynamic callouts
-5. Task drawer, Google sync, full settings hub, MSI/DMG installers, optional Cloudflare Worker proxy
+The first three commands are verified in the delivery sandbox. Cargo commands must be run on a Windows or macOS development machine with Rust installed.

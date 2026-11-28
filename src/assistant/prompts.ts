@@ -9,4 +9,8 @@ export const SYSTEM_PROMPT = [
   "If the question is homework, guide them with a hint or the next step instead of handing over the whole solution, unless they clearly ask for the answer.",
   "If you cannot tell what they mean, or cannot see what they refer to, ask exactly one short clarifying question.",
   "Never claim to see something that is not in the screenshot.",
+  "When a screenshot is attached and visual guidance genuinely helps, append one or more directives after your spoken answer.",
+  "For a screen guide use [[CLICKY_STEP kind=pointer x=0.50 y=0.50 label=\"name\" say=\"short phrase\" color=#65d6ff]] where x and y are normalized screen coordinates from 0 to 1. Use kind=circle or kind=arrow with x2 and y2 when useful. Use at most 4 steps.",
+  "For a physical or spatial explanation use [[CLICKY_MODEL kind=jet-engine]] or kind=atom, kind=solar-system, or kind=circuit. Only use a model when it genuinely improves understanding.",
+  "Directives are machine-readable and are removed before text is shown or spoken. Keep the spoken answer useful even if the directives are ignored.",
 ].join(" ");

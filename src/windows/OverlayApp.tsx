@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { OverlayOutline } from "../components/debug/OverlayOutline";
 import { DynamicIsland } from "../components/notch/DynamicIsland";
+import { VisualGuideOverlay } from "../components/visual/VisualGuideOverlay";
 import { useHitRegions } from "../hooks/useHitRegions";
-import { getOverlayInfo, isTauri, subscribe } from "../services/desktopBridge";
+import { emitEvent, getOverlayInfo, isTauri, subscribe } from "../services/desktopBridge";
 import { useVoiceStore } from "../stores/voiceStore";
 import type {
   AssistantStateEvent,
@@ -14,6 +15,7 @@ import type {
   PointerStateEvent,
   PttEvent,
 } from "../types/ipc";
+import type { VisualPlan } from "../visual/plan";
 
 /** A hotkey press the main window never confirms (it is closed or still starting) must not leave the HUD stuck. */
 const UNCONFIRMED_TIMEOUT_MS = 6000;
@@ -60,6 +62,7 @@ function useBrowserDemo(): void {
 export function OverlayApp() {
   const [info, setInfo] = useState<OverlayInfo | null>(null);
   const [outlines, setOutlines] = useState(false);
+  const [visualPlan, setVisualPlan] = useState<VisualPlan | null>(null);
   const hudMonitor = useVoiceStore((state) => state.hudMonitor);
   const phase = useVoiceStore((state) => state.phase);
   const optimistic = useVoiceStore((state) => state.optimistic);
@@ -100,6 +103,7 @@ export function OverlayApp() {
       subscribe<PointerStateEvent>("overlay-pointer", (event) => useVoiceStore.getState().setPointerInside(event.inside)),
       subscribe<HotkeyStatus>("hotkey-status", (status) => useVoiceStore.getState().setHotkey(status)),
       subscribe<OutlineEvent>("overlay-debug", (event) => setOutlines(event.outlines)),
+      subscribe<VisualPlan | null>("visual-plan", (plan) => setVisualPlan(plan)),
       subscribe<unknown>("overlay-layout", () => {
         void refresh();
       }),
@@ -122,6 +126,7 @@ export function OverlayApp() {
   return (
     <div className="overlay-root">
       {outlines ? <OverlayOutline info={info} /> : null}
+      {hudMonitor === info.index && visualPlan ? <VisualGuideOverlay plan={visualPlan} onClose={() => { setVisualPlan(null); void emitEvent("visual-plan", null); }} /> : null}
       {hudMonitor === info.index ? <DynamicIsland /> : null}
     </div>
   );

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useAssistantStore } from "../../stores/assistantStore";
 import { useSettingsStore } from "../../stores/settingsStore";
+import { emitEvent } from "../../services/desktopBridge";
 import { Composer } from "./Composer";
 import { MessageBubble } from "./MessageBubble";
 import { Welcome } from "./Welcome";
@@ -10,6 +11,12 @@ export function ChatPage({ onOpenSettings }: { onOpenSettings: () => void }) {
   const items = useAssistantStore((state) => state.items);
   const visualLesson = useAssistantStore((state) => state.visualLesson);
   const setVisualLesson = useAssistantStore((state) => state.setVisualLesson);
+  const visualPlan = useAssistantStore((state) => state.visualPlan);
+  const setVisualPlan = useAssistantStore((state) => state.setVisualPlan);
+  const stopGuide = (): void => {
+    setVisualPlan(null);
+    void emitEvent("visual-plan", null);
+  };
   const apiKey = useSettingsStore((state) => state.apiKey);
   const mic = useAssistantStore((state) => state.mic);
   const pane = useRef<HTMLDivElement>(null);
@@ -38,6 +45,16 @@ export function ChatPage({ onOpenSettings }: { onOpenSettings: () => void }) {
           items.map((item) => <MessageBubble key={item.id} item={item} />)
         )}
         {visualLesson ? <VisualStage lesson={visualLesson} onClose={() => setVisualLesson(null)} /> : null}
+        {visualPlan ? (
+          <div className="guide-card px">
+            <span className="guide-card__pulse" aria-hidden="true" />
+            <div>
+              <strong>{visualPlan.mode === "model" ? "Interactive explanation ready" : visualPlan.title}</strong>
+              <p>{visualPlan.mode === "model" ? "ClickySketch is showing the parts on your screen while it explains." : "Look for the glowing pointer and follow each step on your screen."}</p>
+            </div>
+            <button type="button" onClick={stopGuide}>Stop guide</button>
+          </div>
+        ) : null}
       </div>
       <Composer />
     </div>
