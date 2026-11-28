@@ -75,6 +75,7 @@ src/components/visual/VisualGuideOverlay.tsx screen-space guidance
 src/windows/OverlayApp.tsx            native multi-monitor overlay events
 src-tauri/src/                         hotkey, capture, overlay, and window integration
 CLICKYSKETCH_SETUP.md                  setup, providers, privacy, and testing
+docs/GENERATED_SCENE_PIPELINE.md      arbitrary geometry, materials, rendering, and scene-generation design
 ```
 
 ## Verification
