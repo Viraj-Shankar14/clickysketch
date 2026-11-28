@@ -4,6 +4,12 @@ ClickySketch is a screen-aware AI tutor for Windows and macOS. Hold a global hot
 
 It is built with Tauri v2, React 18, strict TypeScript, and a Rust native core.
 
+## Screenshots
+
+![ClickySketch main UI](docs/screenshots/main-ui.webp)
+
+![ClickySketch screen-guide status](docs/screenshots/screen-guide-status.webp)
+
 ## What works today
 
 - Opt-in screenshot context for typed and voice questions.
