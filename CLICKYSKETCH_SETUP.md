@@ -21,7 +21,7 @@ The tutor may emit the constrained directives below when a screenshot-based expl
 
 The assistant pointer is a distinct rendered cursor/annotation at the screen coordinate. It is not yet an OS-level mouse driver and does not move or click the real Windows pointer. Any future computer-control mode must remain separate and require explicit confirmation before typing, clicking, or moving the user’s cursor.
 
-For screenshot-ready UI checks, run `npm run dev -- --host 127.0.0.1` and open `/?demo=jet`, `/?demo=guide`, or `/?view=overlay&demo=atom-overlay`. The last route renders a Windows/YouTube-style desktop demonstration with an atom model floating above it. The repository includes captured examples in `docs/screenshots/`.
+For screenshot-ready UI checks, run `npm run dev -- --host 127.0.0.1` and open `/?demo=guide`. The repository keeps only the main UI and guidance-status screenshots; the current deterministic 3D stage is not presented as arbitrary generated scene output.
 
 The existing screen checkbox remains authoritative: when **Look at my screen** is off, `pipeline.ts` never calls native capture and the model request contains no image. The spoken-answer checkbox only gates `Speaker.speak`; text streaming and chat history continue when speech is off. API keys stay in webview local storage and are sent only to the configured API endpoint.
 
@@ -109,7 +109,7 @@ For natural voice, the shipped path intentionally uses the operating system's sp
 
 - `npm ci --no-audit --no-fund` completed successfully.
 - `npm run typecheck` and `npm run build` completed successfully after the visual-plan, overlay, guide-card, and demo changes, including TypeScript checking and Vite production bundling.
-- Browser preview screenshots were captured for the main ClickySketch UI, the interactive jet-engine lesson, and the guide status card; they are stored under `docs/screenshots/` and linked from the root README.
+- Browser preview screenshots were captured for the main ClickySketch UI and the guide status card; they are stored under `docs/screenshots/` and linked from the root README.
 - The repository was inspected together with the reference `clicky-windows` project. Useful patterns confirmed there include low-level hotkey state reconciliation, privacy-aware screen capture, noise-gated audio, and a distinct assistant pointer.
 - `cargo fmt` and `cargo test` were not runnable in this Linux sandbox because `cargo` is not installed. Run them on Windows or macOS before distributing a native build:
 
