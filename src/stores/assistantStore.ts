@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { AssistantPhase, HotkeyStatus } from "../types/ipc";
+import type { VisualLesson } from "../visual/lesson";
 
 export type MicState = "unknown" | "granted" | "denied" | "missing";
 
@@ -32,6 +33,7 @@ interface AssistantState {
   mic: MicState;
   hotkey: HotkeyStatus | null;
   items: ChatItem[];
+  visualLesson: VisualLesson | null;
   setHotkey: (hotkey: HotkeyStatus) => void;
   setPhase: (phase: AssistantPhase, status?: string) => void;
   setLevel: (level: number) => void;
@@ -40,6 +42,7 @@ interface AssistantState {
   patchItem: (id: string, patch: Partial<Omit<ChatItem, "id">>) => void;
   removeItem: (id: string) => void;
   clearItems: () => void;
+  setVisualLesson: (lesson: VisualLesson | null) => void;
 }
 
 let counter = 0;
@@ -52,6 +55,7 @@ export const useAssistantStore = create<AssistantState>()((set) => ({
   mic: "unknown",
   hotkey: null,
   items: [],
+  visualLesson: null,
   setHotkey: (hotkey) => set({ hotkey }),
   setPhase: (phase, status) => set({ phase, status: status && status.trim() !== "" ? status : STATUS_TEXT[phase] }),
   setLevel: (level) => set({ level }),
@@ -66,4 +70,5 @@ export const useAssistantStore = create<AssistantState>()((set) => ({
     set((state) => ({ items: state.items.map((item) => (item.id === id ? { ...item, ...patch } : item)) })),
   removeItem: (id) => set((state) => ({ items: state.items.filter((item) => item.id !== id) })),
   clearItems: () => set({ items: [] }),
+  setVisualLesson: (visualLesson) => set({ visualLesson }),
 }));

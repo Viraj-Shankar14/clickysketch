@@ -4,9 +4,12 @@ import { useSettingsStore } from "../../stores/settingsStore";
 import { Composer } from "./Composer";
 import { MessageBubble } from "./MessageBubble";
 import { Welcome } from "./Welcome";
+import { VisualStage } from "../visual/VisualStage";
 
 export function ChatPage({ onOpenSettings }: { onOpenSettings: () => void }) {
   const items = useAssistantStore((state) => state.items);
+  const visualLesson = useAssistantStore((state) => state.visualLesson);
+  const setVisualLesson = useAssistantStore((state) => state.setVisualLesson);
   const apiKey = useSettingsStore((state) => state.apiKey);
   const mic = useAssistantStore((state) => state.mic);
   const pane = useRef<HTMLDivElement>(null);
@@ -34,6 +37,7 @@ export function ChatPage({ onOpenSettings }: { onOpenSettings: () => void }) {
         ) : (
           items.map((item) => <MessageBubble key={item.id} item={item} />)
         )}
+        {visualLesson ? <VisualStage lesson={visualLesson} onClose={() => setVisualLesson(null)} /> : null}
       </div>
       <Composer />
     </div>

@@ -21,6 +21,7 @@ import { useAssistantStore, type ChatItem } from "../stores/assistantStore";
 import { DEFAULT_SETTINGS, useSettingsStore } from "../stores/settingsStore";
 import type { AssistantStateEvent } from "../types/ipc";
 import { SYSTEM_PROMPT } from "./prompts";
+import { inferVisualLesson } from "../visual/lesson";
 
 const MIN_RECORDING_MS = 350;
 const MIN_PEAK = 0.015;
@@ -173,6 +174,9 @@ class Pipeline {
     const store = useAssistantStore.getState();
     const history = buildHistory(store.items, settings.historyTurns);
     const hasScreen = shot !== null;
+    // Visuals are intentional, not automatic: only spatial concepts with a known teaching model
+    // open the stage. The normal answer is still generated for every question.
+    store.setVisualLesson(inferVisualLesson(userText));
     store.addItem({ role: "user", text: userText, via, ...(shot ? { screenshot: shot.dataUrl } : {}) });
     const replyId = store.addItem({ role: "assistant", text: "", pending: true });
     this.publish({ phase: "thinking", text: "Thinking...", screen: hasScreen });

@@ -5,7 +5,7 @@ your screen, answers, and speaks the answer back. Windows and macOS, built with 
 and strict TypeScript. The look is "Pixel Windows": Windows 95 structure, a pixel-art skin and glass
 buttons (see `docs/DESIGN_ANALYSIS.md`).
 
-**Status: Milestone 2 of 5.** Voice in, AI out, real main window. Next: the annotation canvas (3).
+**Status: Milestone 3 in progress.** Voice, AI, the native overlay, and the interactive visual lesson stage are implemented. See [`CLICKYSKETCH_SETUP.md`](CLICKYSKETCH_SETUP.md) for the delivery guide, provider notes, and verification status.
 
 ## Run it
 
@@ -23,9 +23,7 @@ Quit from the tray icon. Closing the main window only hides it; the hotkey keeps
 ## First use (about two minutes)
 
 1. **Get an OpenRouter key** at https://openrouter.ai/keys and paste it in Settings, AI.
-2. **Add a few dollars of credit** at https://openrouter.ai/credits. Your answers come from the free
-   Gemma 4 model, but voice transcription (Whisper) is billed per second of audio: about 0.0015 cents
-   for a 5 second question. A one-time $10 also lifts the free-model limit from 50 to 1,000 requests a day.
+2. Choose a model available to your account. Free-model quotas and provider availability change, so use the current OpenRouter limits page rather than assuming a fixed daily allowance.
 3. Click **Test connection**, then **Allow microphone** on the Chat page.
 4. Hold **Ctrl + Alt** (Ctrl + Option on macOS), ask, and let go.
 
@@ -63,8 +61,7 @@ src-tauri/src/        overlay/ (click-through windows), hotkey/ (push-to-talk), 
 
 ## Troubleshooting
 
-- **"The free model is rate limited"**: free models allow 20 requests a minute and 50 a day on a new
-  account. Wait, or buy $10 of credit once for 1,000 a day.
+- **"The free model is rate limited"**: wait and retry, check `GET https://openrouter.ai/api/v1/key`, or choose another model/provider. Current limits are account- and model-dependent.
 - **"No credits" / voice fails but typing works**: transcription needs a small balance.
 - **Microphone blocked**: Windows Settings, Privacy & security, Microphone, allow desktop apps.
 - **The answer is not spoken**: Settings, Voice, pick a voice (it needs a system speech voice).
